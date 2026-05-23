@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>请假记录</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      background: #f4f4f4;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+      color: #333;
+    }
+
+    .phone {
+      max-width: 430px;
+      min-height: 100vh;
+      margin: 0 auto;
+      background: #fff;
+      position: relative;
+      overflow-x: hidden;
+      padding-bottom: 70px;
+    }
+
+    .status-bar {
+      height: 42px;
+      padding: 10px 17px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 15px;
+      font-weight: 600;
+      background: #fff;
+    }
+
+    .time-pill {
+      background: #ff4055;
+      color: white;
+      padding: 3px 13px;
+      border-radius: 18px;
+      line-height: 1.2;
+    }
+
+    .right-status {
+      font-size: 13px;
+      color: #111;
+      display: flex;
+      gap: 4px;
+      align-items: center;
+    }
+
+    .battery {
+      background: #f7c542;
+      border-radius: 5px;
+      padding: 1px 5px;
+      font-size: 12px;
+    }
+
+    .nav {
+      height: 54px;
+      background: #fff;
+      border-bottom: 1px solid #eee;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      min-width: 90px;
+    }
+
+    .nav-left-detail {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      min-width: 90px;
+    }
+
+    .back {
+      font-size: 35px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .close {
+      font-size: 32px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .nav-title {
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .more {
+      min-width: 90px;
+      text-align: right;
+      font-size: 28px;
+      letter-spacing: 1px;
+      transform: translateY(-5px);
+    }
+
+    .notice {
+      height: 45px;
+      background: #f2f2f4;
+      color: #d62858;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .notice span {
+      margin-right: 5px;
+    }
+
+    .card {
+      position: relative;
+      background: #fff;
+      padding: 18px 16px 48px;
+      border-bottom: 10px solid #f3f3f3;
+      overflow: hidden;
+    }
+
+    .row {
+      display: flex;
+      margin-bottom: 18px;
+      font-size: 15.5px;
+      line-height: 1.45;
+    }
+
+    .row:last-child {
+      margin-bottom: 0;
+    }
+
+    .label {
+      width: 88px;
+      color: #333;
+      flex-shrink: 0;
+    }
+
+    .value {
+      color: #666;
+      flex: 1;
+      word-break: break-all;
+    }
+
+    .status-orange {
+      color: #e6a23c;
+      font-weight: 500;
+    }
+
+    .detail-link {
+      position: absolute;
+      top: 18px;
+      right: 15px;
+      color: #2dcac4;
+      font-size: 14px;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .tag {
+      position: absolute;
+      right: -30px;
+      bottom: 10px;
+      background: #f6b26b;
+      color: #fff;
+      font-size: 13px;
+      transform: rotate(-45deg);
+      padding: 5px 36px;
+    }
+
+    .bottom-btn {
+      position: fixed;
+      left: 50%;
+      bottom: 0;
+      transform: translateX(-50%);
+      max-width: 430px;
+      width: 100%;
+      height: 55px;
+      background: linear-gradient(90deg, #46ded6, #2fa9ff);
+      color: #fff;
+      font-size: 17px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 20;
+      cursor: pointer;
+    }
+
+    .tip-small {
+      text-align: center;
+      color: #aaa;
+      font-size: 12px;
+      padding: 12px 10px;
+    }
+
+    .empty {
+      padding: 60px 20px;
+      text-align: center;
+      color: #999;
+      font-size: 15px;
+    }
+
+    .closed {
+      min-height: 100vh;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 30px;
+    }
+
+    .closed-box h2 {
+      font-size: 21px;
+      margin: 0 0 12px;
+    }
+
+    .closed-box p {
+      line-height: 1.8;
+      color: #666;
+      font-size: 15px;
+    }
+
+    .closed-time {
+      color: #d62858;
+      font-weight: bold;
+    }
+
+    /* 表单页 */
+    .form {
+      background: #fff;
+    }
+
+    .form-row {
+      display: flex;
+      align-items: center;
+      min-height: 58px;
+      border-bottom: 1px solid #eee;
+      padding: 0 15px;
+      font-size: 15px;
+    }
+
+    .form-label {
+      width: 100px;
+      flex-shrink: 0;
+      color: #333;
+    }
+
+    .required::before {
+      content: "*";
+      color: #e23a62;
+      margin-right: 2px;
+    }
+
+    .form-input {
+      flex: 1;
+      border: none;
+      outline: none;
+      font-size: 15px;
+      color: #555;
+      background: transparent;
+      font-family: inherit;
+      min-width: 0;
+    }
+
+    textarea.form-input {
+      resize: none;
+      padding: 15px 0;
+      min-height: 82px;
+      line-height: 1.5;
+    }
+
+    .form-section {
+      height: 44px;
+      background: #f5f5f6;
+      line-height: 44px;
+      padding-left: 15px;
+      color: #333;
+      font-size: 15px;
+    }
+
+    .form-submit {
+      margin: 28px 16px;
+      height: 48px;
+      border-radius: 4px;
+      background: linear-gradient(90deg, #46ded6, #2fa9ff);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      cursor: pointer;
+    }
+
+    .form-submit:active {
+      opacity: .85;
+    }
+
+    /* 详情页 */
+    .detail-countdown-top {
+      height: 56px;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #e6a23c;
+      font-size: 22px;
+      font-weight: 600;
+      border-bottom: 1px solid #eee;
+    }
+
+    .detail-countdown-top span {
+      font-size: 14px;
+      margin-left: 4px;
+      font-weight: 400;
+    }
+
+    .detail-section {
+      height: 44px;
+      line-height: 44px;
+      background: #f5f5f6;
+      padding-left: 16px;
+      font-size: 15px;
+    }
+
+    .detail-row {
+      display: flex;
+      min-height: 57px;
+      align-items: center;
+      border-bottom: 1px solid #eee;
+      padding: 0 16px;
+      font-size: 15px;
+    }
+
+    .detail-label {
+      width: 112px;
+      flex-shrink: 0;
+      color: #333;
+    }
+
+    .detail-value {
+      color: #666;
+      line-height: 1.45;
+      flex: 1;
+      word-break: break-all;
+    }
+
+    .radio-line {
+      display: flex;
+      gap: 48px;
+    }
+
+    .radio {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .circle {
+      width: 14px;
+      height: 14px;
+      border: 2px solid #ddd;
+      border-radius: 50%;
+      display: inline-block;
+      background: #fff;
+    }
+
+    .circle.on {
+      background: radial-gradient(circle, #ccc 38%, transparent 44%);
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(0,0,0,.78);
+      color: white;
+      padding: 12px 18px;
+      border-radius: 8px;
+      font-size: 14px;
+      z-index: 100;
+      display: none;
+      max-width: 260px;
+      text-align: center;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="app"></div>
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const app = document.getElementById("app");
+    const toastEl = document.getElementById("toast");
+
+    let records = [];
+    let currentDetailId = null;
+    let countdownTimer = null;
+
+    function pad(n) {
+      return n < 10 ? "0" + n : String(n);
+    }
+
+    function nowTime() {
+      const d = new Date();
+      return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function formatDateTimeLocal(d) {
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function formatDateTimeText(value) {
+      if (!value) return "";
+      return value.replace("T", " ");
+    }
+
+    function isOpenTime() {
+      const h = new Date().getHours();
+      return h >= 10 && h < 22;
+    }
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.style.display = "block";
+      setTimeout(() => {
+        toastEl.style.display = "none";
+      }, 1800);
+    }
+
+    function getDuration(startValue, endValue) {
+      const start = new Date(startValue);
+      const end = new Date(endValue);
+      const diff = end - start;
+
+      if (isNaN(diff) || diff <= 0) {
+        return "0天0小时";
+      }
+
+      const totalMinutes = Math.floor(diff / 60000);
+      const days = Math.floor(totalMinutes / 1440);
+      const hours = Math.floor((totalMinutes % 1440) / 60);
+      const minutes = totalMinutes % 60;
+
+      if (minutes > 0) {
+        return `${days}天${hours}小时${minutes}分钟`;
+      }
+
+      return `${days}天${hours}小时`;
+    }
+
+    function statusBar() {
+      return `
+        <div class="status-bar">
+          <div class="time-pill">${nowTime()}</div>
+          <div class="right-status">
+            <span>▮▮▮</span>
+            <span>5G</span>
+            <span class="battery">64</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function nav(title, backAction = "list") {
+      let backCode = "";
+
+      if (backAction === "list") {
+        backCode = "goList()";
+      } else if (backAction === "back") {
+        backCode = "history.back()";
+      } else {
+        backCode = backAction;
+      }
+
+      return `
+        <div class="nav">
+          <div class="nav-left">
+            <span class="back" onclick="${backCode}">‹</span>
+            <span class="close" onclick="goList()">×</span>
+          </div>
+          <div class="nav-title">${title}</div>
+          <div class="more">...</div>
+        </div>
+      `;
+    }
+
+    function detailNav(title) {
+      return `
+        <div class="nav">
+          <div class="nav-left-detail">
+            <span class="back" onclick="goList()">‹</span>
+          </div>
+          <div class="nav-title">${title}</div>
+          <div class="more">...</div>
+        </div>
+      `;
+    }
+
+    function renderClosed() {
+      clearCountdown();
+
+      app.innerHTML = `
+        <div class="phone closed">
+          <div class="closed-box">
+            <h2>当前不在可使用时间</h2>
+            <p>该页面设置为每天</p>
+            <p class="closed-time">10:00 - 22:00</p>
+            <p>当前时间：${nowTime()}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    function randomInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function createRandomRecord() {
+      const base = new Date();
+
+      const startHour = randomInt(10, 18);
+      const minuteList = [0, 7, 13, 22, 31, 39, 47, 55];
+      const startMinute = minuteList[randomInt(0, minuteList.length - 1)];
+
+      const start = new Date(
+        base.getFullYear(),
+        base.getMonth(),
+        base.getDate(),
+        startHour,
+        startMinute,
+        0
+      );
+
+      const hours = randomInt(2, 4);
+      const end = new Date(start.getTime() + hours * 60 * 60 * 1000);
+
+      return {
+        id: Date.now() + Math.floor(Math.random() * 9999),
+        name: "张同学",
+        studentId: "2024" + randomInt(100000, 999999),
+        start: formatDateTimeLocal(start),
+        end: formatDateTimeLocal(end),
+        reasonType: "校外",
+        reason: "周末外出",
+        desc: "个人事务",
+        phone: "",
+        guardianName: "",
+        guardianPhone: "",
+        status: "休假中",
+        createdAt: Date.now()
+      };
+    }
+
+    function loadRecords() {
+      // 每次打开页面自动生成一条随机请假时间记录
+      records = [createRandomRecord()];
+    }
+
+    function renderList() {
+      if (!isOpenTime()) {
+        renderClosed();
+        return;
+      }
+
+      clearCountdown();
+
+      let listHtml = "";
+
+      if (records.length === 0) {
+        listHtml = `<div class="empty">暂无请假记录</div>`;
+      } else {
+        listHtml = records.map(item => {
+          return `
+            <div class="card">
+              <a class="detail-link" onclick="goDetail(${item.id})">查看详情 ›</a>
+
+              <div class="row">
+                <div class="label">学号</div>
+                <div class="value">${escapeHtml(item.studentId)}</div>
+              </div>
+
+              <div class="row">
+                <div class="label">姓名</div>
+                <div class="value">${escapeHtml(item.name)}</div>
+              </div>
+
+              <div class="row">
+                <div class="label">请假时间</div>
+                <div class="value">${formatDateTimeText(item.start)}至${formatDateTimeText(item.end)}</div>
+              </div>
+
+              <div class="row">
+                <div class="label">请假时长</div>
+                <div class="value">${getDuration(item.start, item.end)}</div>
+              </div>
+
+              <div class="row">
+                <div class="label">是否续假</div>
+                <div class="value">否</div>
+              </div>
+
+              <div class="row">
+                <div class="label">请假原因</div>
+                <div class="value">${escapeHtml(item.reasonType)}:${escapeHtml(item.reason)}</div>
+              </div>
+
+              <div class="row">
+                <div class="label">当前状态</div>
+                <div class="value status-orange">${escapeHtml(item.status)}</div>
+              </div>
+
+              <div class="tag">${escapeHtml(item.status)}</div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      app.innerHTML = `
+        <div class="phone">
+          ${statusBar()}
+          ${nav("请假记录列表", "list")}
+
+          <div class="notice">
+            <span>🔔</span> 请确认信息填写完整后再提交
+          </div>
+
+          ${listHtml}
+
+          <div class="bottom-btn" onclick="goForm()">提交请假</div>
+        </div>
+      `;
+    }
+
+    function renderForm() {
+      if (!isOpenTime()) {
+        renderClosed();
+        return;
+      }
+
+      clearCountdown();
+
+      const now = new Date();
+      const start = new Date(now.getTime() + 30 * 60 * 1000);
+      const end = new Date(start.getTime() + 3 * 60 * 60 * 1000);
+
+      app.innerHTML = `
+        <div class="phone">
+          ${statusBar()}
+          ${nav("提交请假", "list")}
+
+          <div class="form-section">基本信息</div>
+
+          <div class="form">
+            <div class="form-row">
+              <div class="form-label required">姓名</div>
+              <input id="name" class="form-input" type="text" placeholder="请输入姓名" />
+            </div>
+
+            <div class="form-row">
+              <div class="form-label required">学号</div>
+              <input id="studentId" class="form-input" type="text" placeholder="请输入学号" inputmode="numeric" />
+            </div>
+
+            <div class="form-row">
+              <div class="form-label required">开始时间</div>
+              <input id="startTime" class="form-input" type="datetime-local" value="${formatDateTimeLocal(start)}" />
+            </div>
+
+            <div class="form-row">
+              <div class="form-label required">结束时间</div>
+              <input id="endTime" class="form-input" type="datetime-local" value="${formatDateTimeLocal(end)}" />
+            </div>
+
+            <div class="form-row">
+              <div class="form-label required">请假类型</div>
+              <select id="reasonType" class="form-input">
+                <option value="校外">校外</option>
+                <option value="校内">校内</option>
+                <option value="其他">其他</option>
+              </select>
+            </div>
+
+            <div class="form-row">
+              <div class="form-label required">请假原因</div>
+              <input id="reason" class="form-input" type="text" placeholder="例如：周末外出" value="周末外出" />
+            </div>
+
+            <div class="form-row">
+              <div class="form-label">详细说明</div>
+              <textarea id="desc" class="form-input" placeholder="请输入详细说明">个人事务</textarea>
+            </div>
+          </div>
+
+          <div class="form-section">联系信息</div>
+
+          <div class="form">
+            <div class="form-row">
+              <div class="form-label">本人电话</div>
+              <input id="phone" class="form-input" type="tel" placeholder="请输入本人电话" />
+            </div>
+
+            <div class="form-row">
+              <div class="form-label">联系人姓名</div>
+              <input id="guardianName" class="form-input" type="text" placeholder="请输入联系人姓名" />
+            </div>
+
+            <div class="form-row">
+              <div class="form-label">联系人电话</div>
+              <input id="guardianPhone" class="form-input" type="tel" placeholder="请输入联系人电话" />
+            </div>
+          </div>
+
+          <div class="form-submit" onclick="submitLeave()">提交</div>
+        </div>
+      `;
+    }
+
+    function renderDetail() {
+      if (!isOpenTime()) {
+        renderClosed();
+        return;
+      }
+
+      const item = records.find(r => r.id === currentDetailId);
+
+      if (!item) {
+        renderList();
+        return;
+      }
+
+      clearCountdown();
+
+      app.innerHTML = `
+        <div class="phone">
+          ${statusBar()}
+          ${detailNav("请假详情")}
+
+          <div class="detail-countdown-top">
+            <div id="countText">60<span>s</span></div>
+          </div>
+
+          <div class="detail-section">请假信息</div>
+
+          <div class="detail-row">
+            <div class="detail-label required">姓名</div>
+            <div class="detail-value">${escapeHtml(item.name)}</div>
+          </div>
+
+          <div class="detail-row">
+            <div class="detail-label required">学号</div>
+            <div class="detail-value">${escapeHtml(item.studentId)}</div>
+          </div>
+
+          <div class="detail-row">
+            <div class="detail-label required">请假时间</div>
+            <div class="detail-value">${formatDateTimeText(item.start)} 至 ${formatDateTimeText(item.end)}</div>
+          </div>
+
+          <div class="detail-row">
+            <div class="detail-label">共计</div>
+            <div class="detail-value">${getDuration(item.start, item.end)}</div>
+          </div>
+
+          <div class="detail-row">
+            <div class="detail-label required">请假类型</div>
+            <div class="detail-value">${escapeHtml(item.reasonType)}</div>
+          </div>
+
+          <div class="detail-row">
+            <div class="detail-label required">请假原因</div>
+            <div class="detail-value">${escapeHtml(item.reason)}</div>
+          </div>
+
+          <div class="detail-row">
+            <div class="detail-label">详细说明</div>
+            <div class="detail-value">${escapeHtml(item.desc || "无")}</div>
+          </div>
+
+          <div class="detail-row">
+            <div class="detail-label">本人移动电话</div>
+            <div class="detail-value">${escapeHtml(item.phone || "未填写")}</div>
+          </div>
+
+          <div class="detail-row">
+            <div class="detail-label required">是否已告知联系人</div>
+            <div class="detail-value radio-line">
+              <span class="radio"><i class="circle on"></i> 是</span>
+              <span class="radio"><i class="circle"></i> 否</span>
+            </div>
+          </div>
+
+          <div class="detail-row">
+            <div class="detail-label">联系人姓名</div>
+            <div class="detail-value">${escapeHtml(item.guardianName || "未填写")}</div>
+          </div>
+
+          <div class="detail-row">
+            <div class="detail-label">联系人电话</div>
+            <div class="detail-value">${escapeHtml(item.guardianPhone || "未填写")}</div>
+          </div>
+
+          <div class="detail-row">
+            <div class="detail-label">当前状态</div>
+            <div class="detail-value status-orange">${escapeHtml(item.status)}</div>
+          </div>
+        </div>
+      `;
+
+      startCountdown();
+    }
+
+    function startCountdown() {
+      let left = 60;
+      const countText = document.getElementById("countText");
+
+      countdownTimer = setInterval(() => {
+        left--;
+
+        if (left <= 0) {
+          clearCountdown();
+          showToast("倒计时结束，已返回列表");
+          goList();
+          return;
+        }
+
+        if (countText) {
+          countText.innerHTML = `${left}<span>s</span>`;
+        }
+      }, 1000);
+    }
+
+    function clearCountdown() {
+      if (countdownTimer) {
+        clearInterval(countdownTimer);
+        countdownTimer = null;
+      }
+    }
+
+    function submitLeave() {
+      const name = document.getElementById("name").value.trim();
+      const studentId = document.getElementById("studentId").value.trim();
+      const start = document.getElementById("startTime").value;
+      const end = document.getElementById("endTime").value;
+      const reasonType = document.getElementById("reasonType").value;
+      const reason = document.getElementById("reason").value.trim();
+      const desc = document.getElementById("desc").value.trim();
+      const phone = document.getElementById("phone").value.trim();
+      const guardianName = document.getElementById("guardianName").value.trim();
+      const guardianPhone = document.getElementById("guardianPhone").value.trim();
+
+      if (!name) {
+        showToast("请输入姓名");
+        return;
+      }
+
+      if (!studentId) {
+        showToast("请输入学号");
+        return;
+      }
+
+      if (!start || !end) {
+        showToast("请选择请假时间");
+        return;
+      }
+
+      if (new Date(end) <= new Date(start)) {
+        showToast("结束时间必须晚于开始时间");
+        return;
+      }
+
+      if (!reason) {
+        showToast("请输入请假原因");
+        return;
+      }
+
+      const item = {
+        id: Date.now(),
+        name,
+        studentId,
+        start,
+        end,
+        reasonType,
+        reason,
+        desc,
+        phone,
+        guardianName,
+        guardianPhone,
+        status: "休假中",
+        createdAt: Date.now()
+      };
+
+      records.unshift(item);
+      showToast("已生成请假记录");
+
+      setTimeout(() => {
+        renderList();
+      }, 500);
+    }
+
+    function goList() {
+      currentDetailId = null;
+      renderList();
+    }
+
+    function goForm() {
+      renderForm();
+    }
+
+    function goDetail(id) {
+      currentDetailId = id;
+      renderDetail();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    loadRecords();
+    renderList();
+
+    setInterval(() => {
+      const timeEl = document.querySelector(".time-pill");
+      if (timeEl) {
+        timeEl.textContent = nowTime();
+      }
+
+      if (!isOpenTime()) {
+        renderClosed();
+      }
+    }, 30000);
+  </script>
+</body>
+</html>
